@@ -15,6 +15,7 @@ namespace Nycthemeron.API.Models
         public int SunSpiritCost { get; set; }
         public string? SunRuleText { get; set; }
         public string? SunRequirements { get; set; }
+        public string? SunImage { get; set; }
 
         //Moon
         public string? MoonTitle { get; set; }
@@ -23,6 +24,6 @@ namespace Nycthemeron.API.Models
         public int MoonSpiritCost { get; set; }
         public string? MoonRuleText { get; set; }
         public string? MoonRequirements { get; set; }
-
+        public string? MoonImage { get; set; }
     }
 }

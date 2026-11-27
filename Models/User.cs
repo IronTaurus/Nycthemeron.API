@@ -1,4 +1,4 @@
-﻿namespace Nycthemeron.API.Models
+namespace Nycthemeron.API.Models
 {
     public class User
     {
@@ -17,4 +17,3 @@
 
     }
 }
-
