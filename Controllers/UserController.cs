@@ -23,14 +23,75 @@ namespace Nycthemeron.API.Controllers
             _config = config;
         }
 
-        [HttpPost("register")]
-        public async Task<ActionResult<UserDto>> Register(UserRegisterDto dto)
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetUsers()
         {
-            if (await _context.Users.AnyAsync(u => u.UserName == dto.UserName))
-            {
-                return BadRequest("Username already exists.");
-            }
+            var users = await _context.Users
+                .Include(u => u.Characters)
+                .OrderBy(u => u.Id)
+                .ToListAsync();
 
+            return Ok(users.Select(MapUserToDto));
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<UserDto>> GetUser(int id)
+        {
+            var user = await _context.Users
+                .Include(u => u.Characters)
+                .FirstOrDefaultAsync(u => u.Id == id);
+
+            if (user == null)
+                return NotFound();
+
+            return Ok(MapUserToDto(user));
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<UserDto>> CreateUser([FromBody] UserRegisterDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.UserName))
+                return BadRequest("Username is required.");
+
+            if (string.IsNullOrWhiteSpace(dto.Password))
+                return BadRequest("Password is required.");
+
+            if (await _context.Users.AnyAsync(u => u.UserName == dto.UserName))
+                return BadRequest("Username already exists.");
+
+            return await CreateUserInternal(dto);
+        }
+
+        [HttpPost("register")]
+        public async Task<ActionResult<UserDto>> Register([FromBody] UserRegisterDto dto)
+        {
+            return await CreateUser(dto);
+        }
+
+        [HttpPost("login")]
+        public async Task<ActionResult<LoginResponseDto>> Login([FromBody] UserLoginDto dto)
+        {
+            var user = await _context.Users
+                .Include(u => u.Characters)
+                .FirstOrDefaultAsync(u => u.UserName == dto.UserName);
+
+            if (user == null)
+                return Unauthorized("User not found.");
+
+            if (!VerifyPasswordHash(dto.Password, user.PasswordHash, user.PasswordSalt))
+                return Unauthorized("Incorrect password.");
+
+            string token = CreateToken(user);
+
+            return Ok(new LoginResponseDto
+            {
+                Token = token,
+                User = MapUserToDto(user)
+            });
+        }
+
+        private async Task<ActionResult<UserDto>> CreateUserInternal(UserRegisterDto dto)
+        {
             CreatePasswordHash(dto.Password, out byte[] passwordHash, out byte[] passwordSalt);
 
             var user = new User
@@ -44,63 +105,74 @@ namespace Nycthemeron.API.Controllers
             _context.Users.Add(user);
             await _context.SaveChangesAsync();
 
-            return Ok(new UserDto
+            return Ok(MapUserToDto(user));
+        }
+
+        private static UserDto MapUserToDto(User user)
+        {
+            return new UserDto
             {
                 Id = user.Id,
                 UserName = user.UserName,
-                Admin = user.Admin
-            });
-        }
-
-         [HttpPost("login")]
-        public async Task<ActionResult<LoginResponseDto>> Login(UserLoginDto dto)
-        {
-            var user = await _context.Users
-            .Include(u => u.Characters)
-            .FirstOrDefaultAsync(u => u.UserName == dto.UserName);
-            if (user == null)
-                return Unauthorized("User not found.");
-
-            if (!VerifyPasswordHash(dto.Password, user.PasswordHash, user.PasswordSalt))
-                return Unauthorized("Incorrect password.");
-
-            string token = CreateToken(user);
-
-            return Ok(new LoginResponseDto
-            {
-                Token = token,
-                User = new UserDto
+                Admin = user.Admin,
+                Characters = user.Characters.Select(c => new CharacterSheetDto
                 {
-                    Id = user.Id,
-                    UserName = user.UserName,
-                    Admin = user.Admin,
-                     Characters = user.Characters.Select(c => new CharacterSheetDto
-                     {
-                         Id = c.Id,
-                         Name = c.Name,
-                         Age = c.Age,
-                         Race = c.Race,
-                         Sex = c.Sex,
-                         MaxHitpoints = c.MaxHitpoints,
-                         CurrentHitpoints = c.CurrentHitpoints,
-                         TempHitpoints = c.TempHitpoints,
-                         BaseArmor = c.BaseArmor,
-                         CurrentArmor = c.CurrentArmor,
-                         MagicalArmor = c.MagicalArmor,
-                         BaseSpirit = c.BaseSpirit,
-                         CurrentSpirit = c.CurrentSpirit,
-                         Initiative = c.Initiative,
-                         Movement = c.Movement,
-                     }).ToList()
-                }
-            });
+                    Id = c.Id,
+                    Name = c.Name,
+                    Age = c.Age,
+                    Race = c.Race,
+                    Sex = c.Sex,
+                    MaxHitpoints = c.MaxHitpoints,
+                    CurrentHitpoints = c.CurrentHitpoints,
+                    TempHitpoints = c.TempHitpoints,
+                    BaseArmor = c.BaseArmor,
+                    CurrentArmor = c.CurrentArmor,
+                    MagicalArmor = c.MagicalArmor,
+                    BaseSpirit = c.BaseSpirit,
+                    CurrentSpirit = c.CurrentSpirit,
+                    Initiative = c.Initiative,
+                    Movement = c.Movement,
+                    TalentPoints = c.TalentPoints,
+                    PartyId = c.PartyMember?.PartyId,
+                    Agility = new CharacterAttributeDto
+                    {
+                        Title = c.Agility.Title,
+                        Value = c.Agility.Value,
+                        Aspiration = c.Agility.Aspiration
+                    },
+                    Body = new CharacterAttributeDto
+                    {
+                        Title = c.Body.Title,
+                        Value = c.Body.Value,
+                        Aspiration = c.Body.Aspiration
+                    },
+                    Mind = new CharacterAttributeDto
+                    {
+                        Title = c.Mind.Title,
+                        Value = c.Mind.Value,
+                        Aspiration = c.Mind.Aspiration
+                    },
+                    Mystic = new CharacterAttributeDto
+                    {
+                        Title = c.Mystic.Title,
+                        Value = c.Mystic.Value,
+                        Aspiration = c.Mystic.Aspiration
+                    },
+                    Presence = new CharacterAttributeDto
+                    {
+                        Title = c.Presence.Title,
+                        Value = c.Presence.Value,
+                        Aspiration = c.Presence.Aspiration
+                    }
+                }).ToList()
+            };
         }
 
         private void CreatePasswordHash(string password, out byte[] hash, out byte[] salt)
         {
-            using var hmac = new System.Security.Cryptography.HMACSHA512();
+            using var hmac = new HMACSHA512();
             salt = hmac.Key;
-            hash = hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(password));
+            hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
         }
 
         private bool VerifyPasswordHash(string password, byte[] storedHash, byte[] storedSalt)
@@ -109,8 +181,8 @@ namespace Nycthemeron.API.Controllers
             var computedHash = hmac.ComputeHash(Encoding.UTF8.GetBytes(password));
             return computedHash.SequenceEqual(storedHash);
         }
-        
-         private string CreateToken(User user)
+
+        private string CreateToken(User user)
         {
             var claims = new List<Claim>
             {

@@ -109,7 +109,7 @@ public class GetRace
                 "light_footed_1",
                 "quick_reaction_1",
                 "knowledge_arcana_1",
-                "trained_spirit_1"
+                "concentration_1"
             )
             },
             new Race //Mountain Dwarf

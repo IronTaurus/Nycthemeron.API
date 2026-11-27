@@ -316,6 +316,80 @@ namespace Nycthemeron.API.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("Nycthemeron.API.Models.Modifier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Condition")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("RacialTraitId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RacialTraitId");
+
+                    b.ToTable("Modifier");
+                });
+
+            modelBuilder.Entity("Nycthemeron.API.Models.Party", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("GameMasterUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GameMasterUserId");
+
+                    b.ToTable("Party", (string)null);
+                });
+
+            modelBuilder.Entity("Nycthemeron.API.Models.PartyMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsGameMaster")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PartyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartyId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PartyMember", (string)null);
+                });
+
             modelBuilder.Entity("Nycthemeron.API.Models.Race", b =>
                 {
                     b.Property<int>("Id")
@@ -336,6 +410,9 @@ namespace Nycthemeron.API.Migrations
 
                     b.Property<int>("EncumbermentLimit")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Key")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -369,7 +446,7 @@ namespace Nycthemeron.API.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Type")
+                    b.Property<string>("Types")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -411,6 +488,9 @@ namespace Nycthemeron.API.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Key")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -437,29 +517,6 @@ namespace Nycthemeron.API.Migrations
                     b.HasIndex("TalentId");
 
                     b.ToTable("TalentType", (string)null);
-                });
-
-            modelBuilder.Entity("Nycthemeron.API.Models.UniqueTrait", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("TEXT");
-
-                    b.Property<int>("RaceId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RaceId");
-
-                    b.ToTable("UniqueTraits");
                 });
 
             modelBuilder.Entity("Nycthemeron.API.Models.User", b =>
@@ -557,6 +614,29 @@ namespace Nycthemeron.API.Migrations
                     b.HasIndex("RacesId");
 
                     b.ToTable("RaceTalent");
+                });
+
+            modelBuilder.Entity("UniqueTrait", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RaceId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RaceId");
+
+                    b.ToTable("UniqueTraits");
                 });
 
             modelBuilder.Entity("Nycthemeron.API.Models.Accessory", b =>
@@ -816,6 +896,42 @@ namespace Nycthemeron.API.Migrations
                     b.Navigation("Inventory");
                 });
 
+            modelBuilder.Entity("Nycthemeron.API.Models.Modifier", b =>
+                {
+                    b.HasOne("Nycthemeron.API.Models.RacialTrait", null)
+                        .WithMany("Modifiers")
+                        .HasForeignKey("RacialTraitId");
+                });
+
+            modelBuilder.Entity("Nycthemeron.API.Models.Party", b =>
+                {
+                    b.HasOne("Nycthemeron.API.Models.User", "GameMasterUser")
+                        .WithMany("ManagedParties")
+                        .HasForeignKey("GameMasterUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("GameMasterUser");
+                });
+
+            modelBuilder.Entity("Nycthemeron.API.Models.PartyMember", b =>
+                {
+                    b.HasOne("Nycthemeron.API.Models.Party", "Party")
+                        .WithMany("PartyMembers")
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Nycthemeron.API.Models.User", "User")
+                        .WithMany("PartyMemberships")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Party");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Nycthemeron.API.Models.Requirement", b =>
                 {
                     b.HasOne("Nycthemeron.API.Models.Talent", "Talent")
@@ -836,17 +952,6 @@ namespace Nycthemeron.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Talent");
-                });
-
-            modelBuilder.Entity("Nycthemeron.API.Models.UniqueTrait", b =>
-                {
-                    b.HasOne("Nycthemeron.API.Models.Race", "Race")
-                        .WithMany("UniqueTraits")
-                        .HasForeignKey("RaceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Race");
                 });
 
             modelBuilder.Entity("Nycthemeron.API.Models.User", b =>
@@ -920,6 +1025,17 @@ namespace Nycthemeron.API.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UniqueTrait", b =>
+                {
+                    b.HasOne("Nycthemeron.API.Models.Race", "Race")
+                        .WithMany("UniqueTraits")
+                        .HasForeignKey("RaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Race");
+                });
+
             modelBuilder.Entity("Nycthemeron.API.Models.CharacterSheet", b =>
                 {
                     b.Navigation("Cards");
@@ -942,6 +1058,11 @@ namespace Nycthemeron.API.Migrations
                     b.Navigation("Items");
                 });
 
+            modelBuilder.Entity("Nycthemeron.API.Models.Party", b =>
+                {
+                    b.Navigation("PartyMembers");
+                });
+
             modelBuilder.Entity("Nycthemeron.API.Models.Race", b =>
                 {
                     b.Navigation("Attributes");
@@ -952,6 +1073,8 @@ namespace Nycthemeron.API.Migrations
             modelBuilder.Entity("Nycthemeron.API.Models.RacialTrait", b =>
                 {
                     b.Navigation("Characters");
+
+                    b.Navigation("Modifiers");
                 });
 
             modelBuilder.Entity("Nycthemeron.API.Models.Talent", b =>
@@ -966,6 +1089,10 @@ namespace Nycthemeron.API.Migrations
                     b.Navigation("Characters");
 
                     b.Navigation("ManagedGroups");
+
+                    b.Navigation("ManagedParties");
+
+                    b.Navigation("PartyMemberships");
 
                     b.Navigation("UserGroups");
                 });

@@ -4,17 +4,20 @@ namespace Nycthemeron.API.Models
     {
         public int Id { get; set; }
         public string? Name { get; set; }
+        public int UserId { get; set; }
+        public User? User { get; set; }
+
         public int AgilityId { get; set; }
-        public CharacterAttribute Agility { get; set; }  = new() {Title = "Agility", Value = 0, Aspiration = 0};
+        public CharacterAttribute Agility { get; set; } = new() { Title = "Agility", Value = 0, Aspiration = 0 };
 
         public int BodyId { get; set; }
-        public CharacterAttribute Body { get; set; }  = new() {Title = "Body", Value = 0, Aspiration = 0};
+        public CharacterAttribute Body { get; set; } = new() { Title = "Body", Value = 0, Aspiration = 0 };
 
         public int MindId { get; set; }
-        public CharacterAttribute Mind { get; set; }  = new() {Title = "Mind", Value = 0, Aspiration = 0};
+        public CharacterAttribute Mind { get; set; } = new() { Title = "Mind", Value = 0, Aspiration = 0 };
 
         public int MysticId { get; set; }
-        public CharacterAttribute Mystic { get; set; }  = new() {Title = "Mystic", Value = 0, Aspiration = 0};
+        public CharacterAttribute Mystic { get; set; } = new() { Title = "Mystic", Value = 0, Aspiration = 0 };
 
         public int PresenceId { get; set; }
         public CharacterAttribute Presence { get; set; } = new() { Title = "Presence", Value = 0, Aspiration = 0 };
@@ -30,19 +33,15 @@ namespace Nycthemeron.API.Models
         public int Movement { get; set; }
         public int Initiative { get; set; }
         public int TalentPoints { get; set; }
-        //BIO
+
         public string? Race { get; set; }
         public string? Sex { get; set; }
         public string? Age { get; set; }
 
-        // Relations
-        public int UserId { get; set; }
-        public User User { get; set; } = null!;
+        public int? PartyMemberId { get; set; }
+        public PartyMember? PartyMember { get; set; }
         public Inventory Inventory { get; set; } = new();
         public List<Talent> Talents { get; set; } = new();
         public List<Card> Cards { get; set; } = new();
-        public int GroupId { get; set; }
-        public Group Group { get; set; } = null!;
-
     }
 }

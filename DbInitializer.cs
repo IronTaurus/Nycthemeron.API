@@ -8,12 +8,15 @@ public static class DbInitializer
 {
     public static void Initialize(GameDbContext context)
     {
+        if (!context.Database.CanConnect())
+        {
+            context.Database.EnsureCreated();
+        }
+
         if (context.Database.EnsureCreated())
         {
-            // database was just created → seed
+            // database was just created → seed basic data below
         }
-        context.Database.EnsureDeleted();
-        context.Database.EnsureCreated();
 
         var getTalents = new GetTalents();
         var talents = getTalents.GetMany();
@@ -45,23 +48,23 @@ public static class DbInitializer
             context.Users.Add(testUser);
             context.SaveChanges(); // <- ensures testUser.Id is set
 
-            // 2️⃣ Create the group without GameMasterId
-            var defaultGroup = new Group
+            // 2️⃣ Create a default party without a GameMaster
+            var defaultParty = new Party
             {
-                Name = "Test Group",
-                GameMasterId = null
+                Name = "Test Party",
+                GameMasterUserId = null
             };
-            context.Groups.Add(defaultGroup);
-            context.SaveChanges(); // <- ensures defaultGroup.Id is set
+            context.Parties.Add(defaultParty);
+            context.SaveChanges(); // <- ensures defaultParty.Id is set
 
-            // 3️⃣ Create the linking entity
-            var userGroup = new UserGroup
+            // 3️⃣ Add the test user as a member of the party
+            var partyMember = new PartyMember
             {
                 UserId = testUser.Id,
-                GroupId = defaultGroup.Id,
+                PartyId = defaultParty.Id,
                 IsGameMaster = false
             };
-            context.UserGroups.Add(userGroup);
+            context.PartyMembers.Add(partyMember);
             context.SaveChanges();
         }
 

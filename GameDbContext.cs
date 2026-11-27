@@ -16,8 +16,6 @@ public class GameDbContext : DbContext
     public DbSet<RacialTrait> RacialTraits { get; set; }
     public DbSet<Requirement> Requirements { get; set; }
     public DbSet<User> Users { get; set; }
-    public DbSet<Group> Groups { get; set; }
-    public DbSet<UserGroup> UserGroups { get; set; }
     public DbSet<CharacterSheet> CharacterSheets { get; set; }
     public DbSet<CharacterAttribute> Attributes { get; set; }
     public DbSet<Inventory> Inventories { get; set; }
@@ -29,6 +27,8 @@ public class GameDbContext : DbContext
     public DbSet<Accessory> Accessories { get; set; }
     public DbSet<Race> Races { get; set; }
     public DbSet<UniqueTrait> UniqueTraits { get; set; }
+    public DbSet<Party> Parties { get; set; }
+    public DbSet<PartyMember> PartyMembers { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -44,39 +44,26 @@ public class GameDbContext : DbContext
             .HasIndex(u => u.UserName)
             .IsUnique();
 
-        modelBuilder.Entity<User>()
-            .HasMany(u => u.Characters)
-            .WithOne(c => c.User)
-            .HasForeignKey(c => c.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        // Groups
-        modelBuilder.Entity<UserGroup>()
-        .HasKey(ug => new { ug.UserId, ug.GroupId });
-
-            modelBuilder.Entity<UserGroup>()
-                .HasOne(ug => ug.User)
-                .WithMany(u => u.UserGroups)
-                .HasForeignKey(ug => ug.UserId);
-
-            modelBuilder.Entity<UserGroup>()
-                .HasOne(ug => ug.Group)
-                .WithMany(g => g.UserGroups)
-                .HasForeignKey(ug => ug.GroupId);
-
-            modelBuilder.Entity<Group>()
-                .HasOne(g => g.GameMaster)
-                .WithMany(u => u.ManagedGroups)
-                .HasForeignKey(g => g.GameMasterId);
-
         // CharacterSheet
         modelBuilder.Entity<CharacterSheet>()
             .HasKey(c => c.Id);
 
         modelBuilder.Entity<CharacterSheet>()
-        .HasMany(c => c.Talents)
-        .WithMany(t => t.Characters)
-        .UsingEntity(j => j.ToTable("CharacterSheetTalent"));
+            .HasOne(c => c.User)
+            .WithMany(u => u.Characters)
+            .HasForeignKey(c => c.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<CharacterSheet>()
+            .HasOne(c => c.PartyMember)
+            .WithMany()
+            .HasForeignKey(c => c.PartyMemberId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<CharacterSheet>()
+            .HasMany(c => c.Talents)
+            .WithMany(t => t.Characters)
+            .UsingEntity(j => j.ToTable("CharacterSheetTalent"));
 
         // CharacterSheet → Attribute relationships
         modelBuilder.Entity<CharacterSheet>()
@@ -127,6 +114,27 @@ public class GameDbContext : DbContext
 
         //RacialTraits
         modelBuilder.Entity<RacialTrait>().ToTable("RacialTraits");
+
+        // Parties
+        modelBuilder.Entity<Party>().ToTable("Party");
+        modelBuilder.Entity<PartyMember>().ToTable("PartyMember");
+
+        modelBuilder.Entity<Party>()
+            .HasMany(p => p.PartyMembers)
+            .WithOne(pm => pm.Party)
+            .HasForeignKey(pm => pm.PartyId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Party>()
+            .HasOne(p => p.GameMasterUser)
+            .WithMany(u => u.ManagedParties)
+            .HasForeignKey(p => p.GameMasterUserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<PartyMember>()
+            .HasOne(pm => pm.User)
+            .WithMany(u => u.PartyMemberships)
+            .HasForeignKey(pm => pm.UserId);
 
         // Talents
         modelBuilder.Entity<Talent>().ToTable("Talent");
@@ -191,5 +199,41 @@ public class GameDbContext : DbContext
             .WithMany()
             .HasForeignKey(i => i.EquippedArmorId)
             .OnDelete(DeleteBehavior.SetNull);
+    }
+
+    public async Task<PartyMember?> AddUserToPartyAsync(int partyId, int userId)
+    {
+        var party = await Parties.FindAsync(partyId);
+        if (party == null) return null;
+
+        var user = await Users.FindAsync(userId);
+        if (user == null) return null;
+
+        var existing = await PartyMembers.FirstOrDefaultAsync(pm => pm.PartyId == partyId && pm.UserId == userId);
+        if (existing != null) return existing;
+
+        var member = new PartyMember { PartyId = partyId, UserId = userId, IsGameMaster = false };
+        PartyMembers.Add(member);
+        await SaveChangesAsync();
+        return member;
+    }
+
+    public async Task<Party?> CreatePartyWithGameMasterAsync(string name, int creatorUserId)
+    {
+        var user = await Users.FindAsync(creatorUserId);
+        if (user == null) return null;
+
+        var party = new Party { Name = name };
+        Parties.Add(party);
+        await SaveChangesAsync();
+
+        var member = new PartyMember { PartyId = party.Id, UserId = user.Id, IsGameMaster = true };
+        PartyMembers.Add(member);
+        await SaveChangesAsync();
+
+        party.GameMasterUserId = user.Id;
+        await SaveChangesAsync();
+
+        return party;
     }
 }

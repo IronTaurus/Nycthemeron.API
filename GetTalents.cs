@@ -862,13 +862,13 @@ public class GetTalents
         {
             new Talent
             {
-                Title = "Trained Spirit I",
-                Key = "trained_spirit_1",
+                Title = "Concentration I",
+                Key = "concentration_1",
                 TalentTypes = new List<TalentType>
                 {
                     new TalentType { Name = "Mystic" }
                 },
-                Description = "Your spirit is increased by 15.",
+                Description = "You may carry 1 additional Action Point over to the next round. (Normal limit to carry over to the next round is 2)",
                 Requirements = new List<Requirement>
                 {
                     new Requirement { Attribute = "Mystic", Value = 1 }
@@ -877,48 +877,18 @@ public class GetTalents
             },
             new Talent
             {
-                Title = "Trained Spirit II",
-                Key = "trained_spirit_2",
+                Title = "Concentration II",
+                Key = "concentration_2",
                 TalentTypes = new List<TalentType>
                 {
                     new TalentType { Name = "Mystic" }
                 },
-                Description = "Your spirit is increased by 15.",
+                Description = "You may carry 1 additional Action Point over to the next round. (Normal limit to carry over to the next round is 2)",
                 Requirements = new List<Requirement>
                 {
                     new Requirement { Attribute = "Mystic", Value = 3 }
                 },
                 Cost = 10
-            },
-            new Talent
-            {
-                Title = "Trained Spirit III",
-                Key = "trained_spirit_3",
-                TalentTypes = new List<TalentType>
-                {
-                    new TalentType { Name = "Mystic" }
-                },
-                Description = "Your spirit is increased by 15.",
-                Requirements = new List<Requirement>
-                {
-                    new Requirement { Attribute = "Mystic", Value = 5 }
-                },
-                Cost = 10
-            },
-            new Talent
-            {
-                Title = "Trained Spirit IV",
-                Key = "trained_spirit_4",
-                TalentTypes = new List<TalentType>
-                {
-                    new TalentType { Name = "Mystic" }
-                },
-                Description = "Your spirit is increased by 4 for each point in Mystics.",
-                Requirements = new List<Requirement>
-                {
-                    new Requirement { Attribute = "Mystic", Value = 7 }
-                },
-                Cost = 15
             },
             new Talent
             {

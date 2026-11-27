@@ -28,6 +28,7 @@ namespace Nycthemeron.API.Models
         public CharacterAttributeDto Mind { get; set; } = new();
         public CharacterAttributeDto Mystic { get; set; } = new();
         public CharacterAttributeDto Presence { get; set; } = new();
+        public int? PartyId { get; set; }
         public List<TalentDto> Talents { get; set; } = new();
         public List<CardDto> Cards { get; set; } = new();
         public InventoryDto Inventory { get; set; } = new();
@@ -43,12 +44,12 @@ namespace Nycthemeron.API.Models
         public string? Race { get; set; }
         public string? Sex { get; set; }
         public string? Age { get; set; }
-        public CharacterAttributeDto Agility { get; set; }
-        public CharacterAttributeDto Body { get; set; }
-        public CharacterAttributeDto Mind { get; set; }
-        public CharacterAttributeDto Mystic { get; set; }
-        public CharacterAttributeDto Presence { get; set; }
-
+        public int? PartyId { get; set; }
+        public CharacterAttributeDto Agility { get; set; } = new();
+        public CharacterAttributeDto Body { get; set; } = new();
+        public CharacterAttributeDto Mind { get; set; } = new();
+        public CharacterAttributeDto Mystic { get; set; } = new();
+        public CharacterAttributeDto Presence { get; set; } = new();
 
         public int MaxHitpoints { get; set; }
         public int CurrentHitpoints { get; set; }

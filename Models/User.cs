@@ -1,4 +1,4 @@
-namespace Nycthemeron.API.Models
+﻿namespace Nycthemeron.API.Models
 {
     public class User
     {
@@ -9,10 +9,12 @@ namespace Nycthemeron.API.Models
         public List<CharacterSheet> Characters { get; set; }  = new();
         public bool Admin { get; set; } = false;
 
-        public List<UserGroup> UserGroups { get; set; } = new();
+        // Parties where the user is the Game Master
+        public List<Party> ManagedParties { get; set; } = new();
 
-        //Groups in which the user has a GM role.
-        public List<Group> ManagedGroups { get; set; } = new();
+        // Parties where the user is a member
+        public List<PartyMember> PartyMemberships { get; set; } = new();
 
     }
 }
+
